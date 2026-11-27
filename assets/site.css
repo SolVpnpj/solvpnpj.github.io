@@ -93,6 +93,9 @@ kbd{font:500 .68rem/1.3 var(--mono);border:1px solid var(--line);border-bottom-w
 html[lang=en] .hero-claim{letter-spacing:-.045em}
 .hero-summary{color:var(--soft);font-size:1.04rem;line-height:1.95;max-width:50ch;margin-block:8px 22px}
 .actions,.inline-links{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+.channel-link{display:inline-flex;align-items:center;gap:.35rem}
+.actions .channel-link{min-height:44px;padding-inline:5px;color:var(--cyan);text-decoration:underline;text-underline-offset:.22em;font-weight:650}
+.actions .channel-link:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:10px 21px;border:1px solid transparent;border-radius:9px;font-weight:690;font-size:.95rem;text-decoration:none;min-height:46px;transition:transform .16s,background .16s}
 .btn:hover{transform:translateY(-2px)}
 .primary{background:#ffbb76;color:var(--on-gold);box-shadow:0 4px 16px #ff9b3218}
