@@ -1,20 +1,49 @@
 (() => {
   "use strict";
   const doc = document.documentElement;
-  const fa = doc.lang === "fa";
-  const t = (persian, english) => fa ? persian : english;
-  const theme = document.querySelector("[data-theme-toggle]");
-  const setTheme = light => {
-    doc.dataset.theme = light ? "light" : "dark";
-    const label = light ? t("رفتن به تم تیره", "Use dark theme") : t("رفتن به تم روشن", "Use light theme");
-    theme.setAttribute("aria-label", label);
-    theme.title = label;
-    document.querySelector('meta[name="theme-color"]').content = light ? "#edf3f3" : "#0a111b";
+  const ui = JSON.parse(document.getElementById("ui-text").textContent);
+  const themeButtons = Array.from(document.querySelectorAll("[data-theme-choice]"));
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const validTheme = v => ["light", "dark"].includes(v) ? v : null;
+  let preference = null;
+  try { preference = validTheme(localStorage.getItem("sv-theme")); } catch (_) {}
+  const applyTheme = () => {
+    const mode = preference || (systemDark.matches ? "dark" : "light");
+    doc.dataset.theme = mode;
+    for (const b of themeButtons) b.setAttribute("aria-pressed", String(b.dataset.themeChoice === mode));
+    document.querySelector('meta[name="theme-color"]').content = mode === "light" ? "#edf3f3" : "#0a111b";
   };
-  setTheme(doc.dataset.theme === "light");
-  theme.addEventListener("click", () => {
-    setTheme(doc.dataset.theme !== "light");
-    try { localStorage.setItem("sv-theme", doc.dataset.theme); } catch (_) {}
+  applyTheme();
+  for (const b of themeButtons) b.addEventListener("click", () => {
+    preference = b.dataset.themeChoice;
+    applyTheme();
+    try { localStorage.setItem("sv-theme", preference); } catch (_) {}
+  });
+  if (systemDark.addEventListener) systemDark.addEventListener("change", applyTheme);
+  else if (systemDark.addListener) systemDark.addListener(applyTheme);
+  window.addEventListener("storage", event => {
+    if (event.key === "sv-theme" || event.key === null) {
+      preference = validTheme(event.newValue);
+      applyTheme();
+    }
+  });
+
+  const language = document.querySelector(".lang-picker");
+  const langLinks = Array.from(language.querySelectorAll("a"));
+  const langPages = langLinks.map(a => a.getAttribute("href"));
+  const syncLangLinks = () => {
+    const section = document.getElementById(location.hash.slice(1));
+    const fragment = section?.classList.contains("doc-block") ? "#" + section.id : "";
+    langLinks.forEach((a,i) => a.setAttribute("href", langPages[i] + fragment));
+  };
+  syncLangLinks();
+  window.addEventListener("hashchange", syncLangLinks);
+  document.addEventListener("click", e => { if (!language.contains(e.target)) language.open = false; });
+  language.addEventListener("focusout", e => { if (!language.contains(e.relatedTarget)) language.open = false; });
+  language.addEventListener("keydown", e => {
+    if (e.key === "Escape" && language.open) {
+      e.preventDefault(); language.open = false; language.querySelector("summary").focus();
+    }
   });
 
   const palette = document.getElementById("palette");
@@ -38,9 +67,7 @@
       a.addEventListener("click", () => palette.close());
       return a;
     }));
-    count.textContent = list.length
-      ? t(`${list.length.toLocaleString("fa-IR")} نتیجه`, `${list.length} ${list.length === 1 ? "result" : "results"}`)
-      : t("نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری امتحان کن.", "No matches. Try a shorter search.");
+    count.textContent = list.length ? ui.count.replace("{n}", list.length.toLocaleString(doc.lang)) : ui.noMatches;
   }
   let opener;
   function openSearch() {
@@ -104,7 +131,7 @@
       try { ok = document.execCommand("copy"); } catch (_) {}
       if (ok) sel.removeAllRanges();
     }
-    toast.textContent = ok ? t("هش کپی شد.", "Hash copied.") : t("هش انتخاب شد؛ آن را کپی کن.", "Hash selected. Copy the selected text.");
+    toast.textContent = ok ? ui.copied : ui.selected;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.textContent = ""; }, 2400);
   });
   const updateContents = () => {

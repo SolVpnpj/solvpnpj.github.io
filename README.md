@@ -1,5 +1,5 @@
 # SolVPN
 
-[سایت رسمی و دانلود](https://solvpnpj.github.io/) · [English field guide](https://solvpnpj.github.io/en/) · [Application repository](https://github.com/SolVpnpj/SolVPN)
+[فارسی](https://solvpnpj.github.io/) · [English](https://solvpnpj.github.io/en/) · [Русский](https://solvpnpj.github.io/ru/) · [简体中文](https://solvpnpj.github.io/zh/)
 
-Static documentation for SolVPN. The local Vazirmatn font is distributed with its [SIL Open Font License](assets/Vazirmatn-OFL.txt).
+Official downloads and documentation for [SolVPN](https://github.com/SolVpnpj/SolVPN). The local Vazirmatn font is distributed with its [SIL Open Font License](assets/Vazirmatn-OFL.txt).
