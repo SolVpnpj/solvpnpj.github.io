@@ -11,7 +11,7 @@
     const mode = preference || (systemDark.matches ? "dark" : "light");
     doc.dataset.theme = mode;
     for (const b of themeButtons) b.setAttribute("aria-pressed", String(b.dataset.themeChoice === mode));
-    document.querySelector('meta[name="theme-color"]').content = mode === "light" ? "#edf3f3" : "#0a111b";
+    document.querySelector('meta[name="theme-color"]').content = mode === "light" ? "#fcfbf7" : "#0d1b20";
   };
   applyTheme();
   for (const b of themeButtons) b.addEventListener("click", () => {
@@ -33,7 +33,7 @@
   const langPages = langLinks.map(a => a.getAttribute("href"));
   const syncLangLinks = () => {
     const section = document.getElementById(location.hash.slice(1));
-    const fragment = section?.classList.contains("doc-block") ? "#" + section.id : "";
+    const fragment = section?.matches(".doc-block, [data-lang-section]") ? "#" + section.id : "";
     langLinks.forEach((a,i) => a.setAttribute("href", langPages[i] + fragment));
   };
   syncLangLinks();
@@ -131,7 +131,8 @@
       try { ok = document.execCommand("copy"); } catch (_) {}
       if (ok) sel.removeAllRanges();
     }
-    toast.textContent = ok ? ui.copied : ui.selected;
+    toast.textContent = btn.dataset.copy === "wallet"
+      ? (ok ? ui.walletCopied : ui.walletSelected) : (ok ? ui.copied : ui.selected);
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.textContent = ""; }, 2400);
   });
   const updateContents = () => {
